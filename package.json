@@ -1,0 +1,8 @@
+{
+  "name": "focustime",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Caner",
+  "description": "Pomodoro sayaçlı Türkçe görev takip uygulaması",
+  "scripts": { "test": "node --test tests/core.test.js" }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>focusTime: görev takibi ve Pomodoro</title>
+  <meta name="description" content="Görevlerini listele, birini seç, 25 dakika odaklan. Hesap gerekmez, verilerin tarayıcında kalır.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23c93a26'/><path d='M16 8v8l5 4' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>focusTime</h1>
+    <div class="top-actions">
+      <button type="button" class="quiet" id="themeBtn">Tema: otomatik</button>
+      <button type="button" class="quiet" id="settingsBtn">Ayarlar</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="timer" aria-label="Sayaç">
+      <div class="modes" role="group" aria-label="Sayaç türü">
+        <button type="button" data-mode="focus">Odak</button>
+        <button type="button" data-mode="short">Kısa mola</button>
+        <button type="button" data-mode="long">Uzun mola</button>
+      </div>
+      <div class="dial">
+        <svg id="ticks" viewBox="0 0 300 300" aria-hidden="true"></svg>
+        <div class="dial-text">
+          <span id="time" role="timer">25:00</span>
+          <span id="round"></span>
+        </div>
+      </div>
+      <p id="active" class="active"></p>
+      <div class="controls">
+        <button type="button" class="primary" id="startBtn">Başlat</button>
+        <button type="button" id="resetBtn">Sıfırla</button>
+        <button type="button" id="skipBtn">Atla</button>
+      </div>
+    </section>
+
+    <section class="tasks" aria-label="Görevler">
+      <form id="addForm" autocomplete="off">
+        <label class="sr" for="newTitle">Yeni görev</label>
+        <input id="newTitle" name="title" maxlength="200" placeholder="Ne yapacaksın?" required>
+        <button class="primary">Ekle</button>
+        <div class="fields">
+          <label>Öncelik
+            <select name="priority">
+              <option value="high">Yüksek</option>
+              <option value="normal" selected>Normal</option>
+              <option value="low">Düşük</option>
+            </select>
+          </label>
+          <label>Son tarih <input type="date" name="due"></label>
+          <label>Tahmini pomodoro <input type="number" name="estimate" min="0" max="20" placeholder="0"></label>
+        </div>
+      </form>
+
+      <div class="bar">
+        <div class="filters" role="group" aria-label="Filtre">
+          <button type="button" data-filter="open">Açık</button>
+          <button type="button" data-filter="today">Bugün</button>
+          <button type="button" data-filter="done">Biten</button>
+          <button type="button" data-filter="all">Tümü</button>
+        </div>
+        <label class="sr" for="search">Görevlerde ara</label>
+        <input type="search" id="search" placeholder="Ara">
+      </div>
+
+      <ul id="list"></ul>
+      <p id="empty" class="empty" hidden></p>
+      <button type="button" class="quiet" id="clearDone" hidden>Biten görevleri sil</button>
+    </section>
+
+    <section class="stats" aria-label="İstatistikler">
+      <h2>Son 7 gün</h2>
+      <p id="summary"></p>
+      <ol id="week"></ol>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button">Geri al</button></div>
+
+  <dialog id="editDialog" aria-labelledby="editTitle">
+    <form method="dialog" id="editForm" autocomplete="off">
+      <h2 id="editTitle">Görevi düzenle</h2>
+      <label>Başlık <input name="title" maxlength="200" required></label>
+      <label>Öncelik
+        <select name="priority">
+          <option value="high">Yüksek</option><option value="normal">Normal</option><option value="low">Düşük</option>
+        </select>
+      </label>
+      <label>Son tarih <input type="date" name="due"></label>
+      <label>Tahmini pomodoro <input type="number" name="estimate" min="0" max="20"></label>
+      <div class="dialog-actions">
+        <button value="cancel" formnovalidate>Vazgeç</button>
+        <button value="save" class="primary">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <form method="dialog" id="settingsForm">
+      <h2 id="settingsTitle">Ayarlar</h2>
+      <label>Odak (dakika) <input type="number" name="focus" min="1" max="180" required></label>
+      <label>Kısa mola (dakika) <input type="number" name="short" min="1" max="60" required></label>
+      <label>Uzun mola (dakika) <input type="number" name="long" min="1" max="120" required></label>
+      <label>Uzun moladan önceki odak sayısı <input type="number" name="rounds" min="1" max="10" required></label>
+      <label class="check"><input type="checkbox" name="sound"> Süre bitince ses çal</label>
+      <label class="check"><input type="checkbox" name="notify"> Süre bitince bildirim göster</label>
+      <div class="data">
+        <button type="button" id="exportBtn">Yedek indir</button>
+        <button type="button" id="importBtn">Yedekten yükle</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="dialog-actions">
+        <button value="cancel" formnovalidate>Vazgeç</button>
+        <button value="save" class="primary">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
