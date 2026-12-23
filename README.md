@@ -2,6 +2,8 @@
 
 Pomodoro sayaçlı, Türkçe görev takip uygulaması. Görevlerini listele, birini seç, 25 dakika odaklan.
 
+**Canlı uygulama:** https://canergunall.github.io/focusTime/
+
 Saf HTML, CSS ve JavaScript ile yazıldı. Kurulum, derleme adımı, hesap ya da sunucu gerektirmez.
 
 ## Özellikler
@@ -15,7 +17,7 @@ Saf HTML, CSS ve JavaScript ile yazıldı. Kurulum, derleme adımı, hesap ya da
 
 ## Çalıştırma
 
-`index.html` dosyasını tarayıcıda aç.
+Canlı linki aç ya da projeyi indirip `index.html` dosyasını tarayıcıda aç.
 
 ## Verilerin nerede?
 
